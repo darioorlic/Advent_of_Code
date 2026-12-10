@@ -1,8 +1,7 @@
 from itertools import product
-from functools import cache
-import sys
+from sys import setrecursionlimit
 
-sys.setrecursionlimit(10_000)
+setrecursionlimit(5_000)
 
 inp = '[9] [*9] [/2] [1->9] [oct] [bksp]'
 with open('2026/05_in.txt') as f:
@@ -25,7 +24,7 @@ def resolve_instruction(num:int, inst:str) -> int:
 
     return out
 
-def perform_all_instructions(num):
+def perform_all_instructions(num:int) -> None:
     global instructions
     global results
 
