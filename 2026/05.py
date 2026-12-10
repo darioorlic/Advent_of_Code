@@ -1,29 +1,51 @@
 from itertools import product
+from functools import cache
+import sys
 
+sys.setrecursionlimit(10_000)
+
+inp = '[9] [*9] [/2] [1->9] [oct] [bksp]'
 with open('2026/05_in.txt') as f:
     inp = f.read().splitlines()[0]
 
 instructions = [el[1:-1] for el in inp.split(' ')]
 
-functions = []
-for inst in instructions:
-    if inst == 'bksp': functions.append(lambda x: int(str(x)[:-1]) if len(str(x)) >= 2 else 0)
-    elif inst == 'oct': functions.append(lambda x: int(oct(x)[2:]) if len(oct(x)[2:]) <= 4 else x)
-    elif '>' in inst: functions.append(lambda x, A=inst[0], B=inst[-1]: int(''.join([B if ch == A else ch for ch in str(x)])))
-    elif inst[0] == '/': functions.append(lambda x, y=inst[1]: int(x/int(y)))
-    elif inst[0] == '*': functions.append(lambda x, y=inst[1]: x*int(y) if len(str(x*int(y))) <= 4 else x)
-    else: functions.append(lambda x, y=inst: int(str(x) + y) if len(str(x)) < 4 else x)
+def resolve_instruction(num:int, inst:str) -> int:
+    if inst == 'bksp': out = int(str(num)[:-1]) if len(str(num)) >= 2 else 0
+    elif inst == 'oct': out = int(oct(num)[2:])
+    elif '>' in inst: 
+        A=inst[0]
+        B=inst[-1]
+        out = int(''.join([B if ch == A else ch for ch in str(num)]))
+    elif inst[0] == '/': out =  int(num/int(inst[1]))
+    elif inst[0] == '*': out = num*int(inst[1])
+    else: out = int(str(num) + inst)
 
-num = 0
+    if len(str(out)) > 4: return num
+
+    return out
+
+def perform_all_instructions(num):
+    global instructions
+    global results
+
+    if num in results: return
+    results.add(num)
+
+    for inst in instructions:
+        perform_all_instructions(resolve_instruction(num, inst))
+
+# Part 1
 max_presses = 3
-
 results = set()
-for i in range(1, max_presses+1):
-    for funcs in product(functions, repeat=i):
-        num = 0
-        for func in funcs: num = func(num)
+for prod in product(instructions, repeat=max_presses):
+    num = 0
+    for inst in prod: 
+        num = resolve_instruction(num, inst)
         results.add(num)
+print('Part 1:', sum(results))
 
-    if i == 3: print('Part 1:', sum(results))
-
-# print('Part 2:', sum(results))
+# Part 2
+results = set()
+perform_all_instructions(0)
+print('Part 2:', sum(results))
